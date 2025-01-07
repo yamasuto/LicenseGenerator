@@ -75,7 +75,7 @@ internal sealed class Builder : IDisposable
             AddProject(project);
         }
 
-        if (!_includedProjects.Any())
+        if (_includedProjects.Count == 0)
         {
             Output.WriteError("No projects to include, filter not generated");
             return 1;
@@ -282,7 +282,7 @@ internal sealed class Builder : IDisposable
         throw new InvalidOperationException($"Package {packageIdentity} not found in any of the configured repositories: {string.Join(", ", lastExceptions)}");
     }
 
-    private async Task<DownloadResourceResult> GetDownloadResultAsync(PackageIdentity packageIdentity, PackageDownloadContext context, string globalPackagesFolder, SourceRepository repository, ICollection<string> lastExceptions)
+    private async Task<DownloadResourceResult> GetDownloadResultAsync(PackageIdentity packageIdentity, PackageDownloadContext context, string globalPackagesFolder, SourceRepository repository, List<string> lastExceptions)
     {
         try
         {
