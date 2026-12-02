@@ -1,4 +1,7 @@
-﻿internal static class Output
+﻿using System.Diagnostics.CodeAnalysis;
+
+[SuppressMessage("Microsoft.Design", "CA1303:Do not pass literals as localized parameters", Justification = "ignore")]
+internal static class Output
 {
     private static readonly ConsoleColor DefaultForegroundColor = Console.ForegroundColor;
 

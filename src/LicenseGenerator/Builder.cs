@@ -1,11 +1,6 @@
-﻿using System.Text;
-using System.Text.RegularExpressions;
-
-using LicenseGenerator;
-
+﻿using LicenseGenerator;
 using Microsoft.Build.Construction;
 using Microsoft.Build.Evaluation;
-
 using NuGet.Common;
 using NuGet.Configuration;
 using NuGet.Frameworks;
@@ -15,11 +10,13 @@ using NuGet.ProjectModel;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
-
+using System.Diagnostics.CodeAnalysis;
+using System.Text;
+using System.Text.RegularExpressions;
 using TomsToolbox.Essentials;
-
 using static Constants;
 
+[SuppressMessage("Microsoft.Design", "CA2007:Do not directly await a Task", Justification = "CUI")]
 internal sealed class Builder : IDisposable
 {
     private static readonly DelegateEqualityComparer<ProjectItem> ItemIncludeComparer = new(item => item?.EvaluatedInclude.ToUpperInvariant());
@@ -224,10 +221,10 @@ internal sealed class Builder : IDisposable
         {
             var downloadResult = await GetDownloadResultAsync(packageIdentity, context, globalPackagesFolder, repository, lastExceptions);
 
-            if (downloadResult.Status != DownloadResourceResultStatus.Available)
+            if (downloadResult!.Status != DownloadResourceResultStatus.Available)
                 continue;  // Try next repo
 
-            var packageStream = downloadResult.PackageStream;
+            var packageStream = downloadResult.PackageStream!;
             packageStream.Position = 0;
 
             var package = new PackageArchiveReader(packageStream);
@@ -282,7 +279,7 @@ internal sealed class Builder : IDisposable
         throw new InvalidOperationException($"Package {packageIdentity} not found in any of the configured repositories: {string.Join(", ", lastExceptions)}");
     }
 
-    private async Task<DownloadResourceResult> GetDownloadResultAsync(PackageIdentity packageIdentity, PackageDownloadContext context, string globalPackagesFolder, SourceRepository repository, List<string> lastExceptions)
+    private async Task<DownloadResourceResult?> GetDownloadResultAsync(PackageIdentity packageIdentity, PackageDownloadContext context, string globalPackagesFolder, SourceRepository repository, List<string> lastExceptions)
     {
         try
         {
@@ -292,7 +289,7 @@ internal sealed class Builder : IDisposable
             }
 
             var downloadResource = await repository.GetResourceAsync<DownloadResource>();
-            return await downloadResource.GetDownloadResourceResultAsync(packageIdentity, context, globalPackagesFolder, NullLogger.Instance, CancellationToken.None);
+            return await downloadResource!.GetDownloadResourceResultAsync(packageIdentity, context, globalPackagesFolder, NullLogger.Instance, CancellationToken.None);
         }
         catch (NuGetProtocolException ex)
         {
@@ -301,6 +298,7 @@ internal sealed class Builder : IDisposable
         }
     }
 
+#pragma warning disable CA1305
     private async Task<string> CreateLicenseFile(IEnumerable<PackageArchiveReader> packages)
     {
         var content = new StringBuilder("This product bundles the following components under the described licenses:\r\n\r\n");
@@ -345,8 +343,8 @@ internal sealed class Builder : IDisposable
                     else
                     {
                         var license = licenseMetadata.License;
-                        var file = package.GetEntry(license);
-                        using var stream = new StreamReader(file.Open());
+                        var file = await package.GetEntry(license).OpenAsync();
+                        using var stream = new StreamReader(file);
                         var licenseText = await stream.ReadToEndAsync();
                         if (licenseText.IsMitLicenseText())
                         {
@@ -383,19 +381,19 @@ internal sealed class Builder : IDisposable
                             content.AppendLine($"{licensePrefix}{ApacheLicenseExpression} ({licenseUrl}) ");
                         }
                         else
-                        if (licenseText.IsMitLicenseText())
-                        {
-                            content.AppendLine($"{licensePrefix}{MitLicenseExpression} ({licenseUrl}) ");
-                        }
-                        else
-                        {
-                            content.AppendLine($"{licensePrefix}{licenseUrl ?? "UNKNOWN"}");
-
-                            if (!licenseText.Contains("<html>", StringComparison.OrdinalIgnoreCase))
+                            if (licenseText.IsMitLicenseText())
                             {
-                                content.AppendLine(licenseText.FormatLicenseText());
+                                content.AppendLine($"{licensePrefix}{MitLicenseExpression} ({licenseUrl}) ");
                             }
-                        }
+                            else
+                            {
+                                content.AppendLine($"{licensePrefix}{licenseUrl ?? "UNKNOWN"}");
+
+                                if (!licenseText.Contains("<html>", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    content.AppendLine(licenseText.FormatLicenseText());
+                                }
+                            }
                     }
                 }
             }
@@ -410,6 +408,7 @@ internal sealed class Builder : IDisposable
 
         return content.ToString();
     }
+#pragma warning restore CA1305
 
     private void AddProject(ProjectInfo projectInfo, int level = 0)
     {
@@ -472,10 +471,12 @@ internal sealed class Builder : IDisposable
 
                 projectInfo = new ProjectInfo(projectReference, project, GetTargetFrameworks(project), _projectCollection);
             }
-            catch (Exception ex)
+#pragma warning disable CA1031
+            catch(Exception ex)
             {
                 Output.WriteWarning($"Loading failed: {ex.Message}");
             }
+#pragma warning restore CA1031
 
             yield return projectInfo;
         }
@@ -528,8 +529,13 @@ internal sealed class Builder : IDisposable
         public LockFile LockFile => _lockFile ??= LockFileUtilities.GetLockFile(Project.GetPropertyValue("ProjectAssetsFile"), NullLogger.Instance);
     }
 
-    private static async Task<string> DownloadLicense(string url)
+    private static async Task<string> DownloadLicense(string? url)
     {
+        if(string.IsNullOrEmpty(url))
+        {
+            return string.Empty;
+        }
+
         try
         {
             using var httpClient = new HttpClient();
@@ -537,10 +543,12 @@ internal sealed class Builder : IDisposable
 
             return await stream.ReadToEndAsync();
         }
+#pragma warning disable CA1031
         catch
         {
             return string.Empty;
         }
+#pragma warning restore CA1031
     }
 
     public void Dispose()

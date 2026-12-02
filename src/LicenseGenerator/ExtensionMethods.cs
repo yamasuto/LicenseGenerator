@@ -39,6 +39,7 @@ internal static class ExtensionMethods
         return value?.Contains(Constants.MitLicenseTitle, StringComparison.OrdinalIgnoreCase) == true;
     }
 
+#pragma warning disable CA1305
     public static string FormatLicenseText(this string text)
     {
         return string.IsNullOrEmpty(text)
@@ -47,6 +48,7 @@ internal static class ExtensionMethods
                 .Aggregate(new StringBuilder(), (builder, s) => builder.AppendLine($"> {s.TrimEnd()}"))
                 .ToString();
     }
+#pragma warning restore CA1305
 
     public static bool IsTrue(this ProjectProperty? property)
     {

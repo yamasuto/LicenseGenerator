@@ -2,17 +2,11 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
-    <RollForward>Major</RollForward>
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-  </PropertyGroup>
-
-  <PropertyGroup Label="License">
+    <TargetFrameworks>net11.0</TargetFrameworks>
     <IsDeploymentTarget>true</IsDeploymentTarget>
   </PropertyGroup>
 
   <PropertyGroup Label="Compile">
-    <LangVersion>11.0</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
@@ -24,52 +18,33 @@
     <Company>tom-englert.de</Company>
     <Copyright>© 2023 tom-englert.de</Copyright>
     <Product>Tom's Toolbox</Product>
-    <PackageId>TomsToolbox.LicenseGenerator</PackageId>
-    <PackageTags>MSBuild;Visual Studio;LicenseGenerator</PackageTags>
-    <Description>A DotNet tool to build a license file including all nuget-packages referenced in a solution.</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
 
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <PackAsTool>true</PackAsTool>
+    <Description>My DotNet tool to build a license file including all nuget-packages referenced in a solution.</Description>
+
     <ToolCommandName>build-license</ToolCommandName>
-    <PackageOutputPath>../..</PackageOutputPath>
-    <PackageProjectUrl>https://github.com/tom-englert/LicenseGenerator</PackageProjectUrl>
-    <RepositoryUrl>$(PackageProjectUrl).git</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
-  <PropertyGroup Label="Deterministic Builds">
-    <DebugType>embedded</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <!-- Enable deterministic builds https://docs.microsoft.com/en-us/dotnet/standard/library-guidance -->
-    <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true'">true</ContinuousIntegrationBuild>
-    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-  </PropertyGroup>
-
   <ItemGroup>
-    <None Include="..\..\Notice.txt" Pack="true" PackagePath="\" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Build" Version="[17.4.0]" ExcludeAssets="runtime" />
-    <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
-    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="[17.4.0]" ExcludeAssets="runtime" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
-    <PackageReference Include="NuGet.ProjectModel" Version="6.12.1" />
-    <PackageReference Include="NuGet.Protocol" Version="6.12.1" />
-    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
-    <PackageReference Include="TomsToolbox.Essentials" Version="2.21.0" />
+    <PackageReference Include="Microsoft.Build" Version="18.12.2" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build.Locator" Version="1.11.2" />
+    <PackageReference Include="Microsoft.Build.Tasks.Git" Version="11.0.100">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="18.12.2" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="all" />
+    <PackageReference Include="NuGet.Frameworks" Version="8.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="NuGet.Protocol" Version="8.0.0" />
+    <PackageReference Include="NuGet.ProjectModel" Version="8.0.0" />
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+    <PackageReference Include="TomsToolbox.Essentials" Version="2.26.1" />
+    <!-- to resolve a vulnerability in NuGet.Xxx -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageMitigation Include="System.Text.Json" Version="6.0.0" Justification="Dependency of Microsoft.Build, which ships no runtime assets." />
-  </ItemGroup>
-
-  <Target Name="CreateNotice" AfterTargets="Build" Condition="'$(TargetFramework)'=='net9.0'">
-    <Message Importance="High" Text="Update Notice.txt" />
-    <Exec Command="&quot;$(RunCommand)&quot; -i ../LicenseGenerator.sln -o ..\..\Notice.txt" />
-  </Target>
 </Project>

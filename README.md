@@ -1,5 +1,11 @@
 # License Generator
 
+## folked and updated at 2026/12/01
+
+- [.NET 11.0](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
+    - to run this program, install `SDK 11.0.100`.
+- updated packages to fix a vulnerability in `System.Security.Cryptography.Pkcs`.
+
 ## A DotNet tool to create a license file AKA NOTICE.TXT for all referenced nuget packages. 
 [![Build](https://github.com/tom-englert/LicenseGenerator/actions/workflows/build.yml/badge.svg)](https://github.com/tom-englert/LicenseGenerator/actions/workflows/build.yml)
 [![Nuget](https://img.shields.io/nuget/v/TomsToolbox.LicenseGenerator)](https://www.nuget.org/packages/TomsToolbox.LicenseGenerator)

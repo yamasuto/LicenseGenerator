@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net6.0;net48</TargetFrameworks>
-    <LangVersion>11.0</LangVersion>
+    <TargetFrameworks>netstandard2.0;net11.0;net48</TargetFrameworks>
   </PropertyGroup>
 
   <PropertyGroup Label="License" Condition="'$(Configuration)'=='Debug'">
@@ -10,9 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Nullable.Extended.Analyzer" Version="1.15.6495" PrivateAssets="all" />
-    <PackageReference Include="TomsToolbox.Essentials" Version="2.21.0" Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'" />
-    <PackageReference Include="TomsToolbox.Essentials" Version="2.21.0" Condition="'$(TargetFrameworkIdentifier)' == '.NetFramework'" />
+    <PackageReference Include="Nullable.Extended.Analyzer" Version="1.19.0" PrivateAssets="all" />
+    <PackageReference Include="TomsToolbox.Essentials" Version="2.26.1" Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'" />
+    <PackageReference Include="TomsToolbox.Essentials" Version="2.26.1" Condition="'$(TargetFrameworkIdentifier)' == '.NetFramework'" />
   </ItemGroup>
 
 </Project>
