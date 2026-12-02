@@ -86,6 +86,9 @@ if (visualStudioInstance is null)
 
 MSBuildLocator.RegisterInstance(visualStudioInstance);
 
+// .NET SDK は、MSBuild の実行環境と一緒に NuGet.Frameworks.dll を提供します。MSBuildLocator は、そのSDKにあるアセンブリを使用する設計です。
+// そのためcsprojでNuGet.FrameworksにExcludeAssets="runtime"を指定し、NuGet.Frameworks.dll が EXE の出力先にコピーされなくしています。
+
 var loadedAssembly = AssemblyLoadContext.Default.Assemblies.FirstOrDefault(a => a.GetName().Name == "NuGet.Frameworks");
 if (loadedAssembly is null)
 {
