@@ -349,18 +349,19 @@ internal sealed class Builder : IDisposable
             content.AppendLine(Delimiter)
                 .AppendLine()
                 .AppendLine(spec.GetTitle().NullWhenEmpty() ?? packageId)
-                .AppendLine();
+                .AppendLine()
+                .AppendLine($"Id:        {packageId}")
+                .AppendLine($"Version:   {spec.GetVersion()}")
+                .AppendLine($"Project:   {projectUrl}")
+                .AppendLine($"Copyright: {spec.GetCopyright()}");
 
-            var description = spec.GetDescription();
-            if (!string.IsNullOrEmpty(description))
-            {
-                content
-                    .AppendLine(description.FormatNewline()) // to uniform the NewLine 
-                    .AppendLine();
-            }
-
-            content.AppendLine($"Id:        {packageId}")
-                .AppendLine($"Version:   {spec.GetVersion()}");
+            //var description = spec.GetDescription();
+            //if (!string.IsNullOrEmpty(description))
+            //{
+            //    content
+            //        .AppendLine(description.FormatNewline()) // to uniform the NewLine 
+            //        .AppendLine();
+            //}
 
             var authors = spec.GetAuthors();
             if (!string.IsNullOrEmpty(authors))
@@ -443,9 +444,7 @@ internal sealed class Builder : IDisposable
                 throw;
             }
 
-            content.AppendLine($"Project:   {projectUrl}")
-                .AppendLine($"Copyright: {spec.GetCopyright()}")
-                .AppendLine();
+            content.AppendLine();
         }
 
         return content.ToString();
