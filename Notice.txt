@@ -2,61 +2,342 @@ This product bundles the following components under the described licenses:
 
 --------------------------------------------------------------------------------
 
+CsvHelper
+
+A SIMD accelerated, allocation free CSV reader and RFC 4180 writer for .NET.
+
+Id:        CsvHelper
+Version:   34.1.0
+Authors:   Josh Close
+License:   MS-PL OR Apache-2.0
+Project:   https://joshclose.github.io/CsvHelper/
+Copyright: Copyright © 2009-2026 Josh Close
+
+--------------------------------------------------------------------------------
+
+Microsoft.Bcl.AsyncInterfaces
+
+Provides the IAsyncEnumerable<T> and IAsyncDisposable interfaces and helper types for .NET Standard 2.0. This package is not required starting with .NET Standard 2.1 and .NET Core 3.0.
+
+Commonly Used Types:
+System.IAsyncDisposable
+System.Collections.Generic.IAsyncEnumerable
+System.Collections.Generic.IAsyncEnumerator
+
+Id:        Microsoft.Bcl.AsyncInterfaces
+Version:   8.0.0
+Authors:   Microsoft
+License:   MIT
+Project:   https://dot.net/
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
 MSBuild Locator
+
+Package that assists in locating and using a copy of MSBuild installed as part of Visual Studio 2017 or higher or .NET Core SDK 2.1 or higher.
 
 Id:        Microsoft.Build.Locator
 Version:   1.11.2
+Authors:   Microsoft
+License:   MIT
 Project:   https://github.com/microsoft/MSBuildLocator
 Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+Json.NET
+
+Json.NET is a popular high-performance JSON framework for .NET
+
+Id:        Newtonsoft.Json
+Version:   13.0.3
+Authors:   James Newton-King
 License:   MIT
+Project:   https://www.newtonsoft.com/json
+Copyright: Copyright © James Newton-King 2008
+
+--------------------------------------------------------------------------------
+
+NLog for .NET Framework and .NET Standard
+
+NLog is a logging platform for .NET with rich log routing and management capabilities.
+NLog supports traditional logging, structured logging and the combination of both.
+
+Supported platforms:
+
+- .NET 6, 7, 8, 9 and 10
+- .NET Standard 2.0 and 2.1
+- .NET Framework 3.5 - 4.8
+- Xamarin Android + iOS (.NET Standard)
+- Mono 4
+
+For integrating NLog with Microsoft.Extensions.Logging, check: https://www.nuget.org/packages/NLog.Extensions.Logging
+
+For using NLog with ASP.NET Core, check: https://www.nuget.org/packages/NLog.Web.AspNetCore
+
+Id:        NLog
+Version:   6.2.2
+Authors:   Jarek Kowalski,Kim Christensen,Julian Verdurmen
+License:   BSD-3-Clause
+Project:   https://nlog-project.org/
+Copyright: Copyright (c) 2004-2026 NLog Project - https://nlog-project.org/
+
+--------------------------------------------------------------------------------
+
+NuGet.Common
+
+Common utilities and interfaces for all NuGet libraries.
+
+Id:        NuGet.Common
+Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+NuGet.Configuration
+
+NuGet's configuration settings implementation.
+
+Id:        NuGet.Configuration
+Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+NuGet.DependencyResolver.Core
+
+NuGet's PackageReference dependency resolver implementation.
+
+Id:        NuGet.DependencyResolver.Core
+Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+NuGet.Frameworks
+
+NuGet's understanding of target frameworks.
+
+Id:        NuGet.Frameworks
+Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+NuGet.LibraryModel
+
+NuGet's types and interfaces for understanding dependencies.
+
+Id:        NuGet.LibraryModel
+Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+NuGet.Packaging
+
+NuGet's understanding of packages. Reading nuspec, nupkgs and package signing.
+
+Id:        NuGet.Packaging
+Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
 
 --------------------------------------------------------------------------------
 
 NuGet.ProjectModel
 
+NuGet's core types and interfaces for PackageReference-based restore, such as lock files, assets file and internal restore models.
+
 Id:        NuGet.ProjectModel
 Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
 Project:   https://aka.ms/nugetprj
 Copyright: © Microsoft Corporation. All rights reserved.
-License:   Apache-2.0
 
 --------------------------------------------------------------------------------
 
 NuGet.Protocol
 
+NuGet's implementation for interacting with feeds. Contains functionality for all feed types.
+
 Id:        NuGet.Protocol
 Version:   8.0.0
+Authors:   Microsoft
+License:   Apache-2.0
 Project:   https://aka.ms/nugetprj
 Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+NuGet.Versioning
+
+NuGet's implementation of Semantic Versioning.
+
+Id:        NuGet.Versioning
+Version:   8.0.0
+Authors:   Microsoft
 License:   Apache-2.0
+Project:   https://aka.ms/nugetprj
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+System.Buffers
+
+Provides resource pooling of any type for performance-critical applications that allocate and deallocate objects frequently.
+
+Commonly Used Types:
+System.Buffers.ArrayPool<T>
+
+7601f4f6225089ffb291dc7d58293c7bbf5c5d4f
+When using NuGet 3.x this package requires at least version 3.4.
+
+Id:        System.Buffers
+Version:   4.5.1
+Authors:   Microsoft
+License:   MIT (https://github.com/dotnet/corefx/blob/master/LICENSE.TXT) 
+Project:   https://dot.net/
+Copyright: © Microsoft Corporation. All rights reserved.
 
 --------------------------------------------------------------------------------
 
 System.CommandLine
 
+Support for parsing command lines, supporting both POSIX and Windows conventions and shell-agnostic command line completions.
+
 Id:        System.CommandLine
 Version:   3.0.0
+Authors:   Microsoft
+License:   MIT
 Project:   https://github.com/dotnet/command-line-api
 Copyright: © Microsoft Corporation. All rights reserved.
-License:   MIT
+
+--------------------------------------------------------------------------------
+
+System.Memory
+
+Provides types for efficient representation and pooling of managed, stack, and native memory segments and sequences of such segments, along with primitives to parse and format UTF-8 encoded text stored in those memory segments.
+
+Commonly Used Types:
+System.Span
+System.ReadOnlySpan
+System.Memory
+System.ReadOnlyMemory
+System.Buffers.MemoryPool
+System.Buffers.ReadOnlySequence
+System.Buffers.Text.Utf8Parser
+System.Buffers.Text.Utf8Formatter
+
+32b491939fbd125f304031c35038b1e14b4e3958
+When using NuGet 3.x this package requires at least version 3.4.
+
+Id:        System.Memory
+Version:   4.5.5
+Authors:   Microsoft
+License:   MIT (https://github.com/dotnet/corefx/blob/master/LICENSE.TXT) 
+Project:   https://dot.net/
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+System.Runtime.CompilerServices.Unsafe
+
+Provides the System.Runtime.CompilerServices.Unsafe class, which provides generic, low-level functionality for manipulating pointers.
+
+Commonly Used Types:
+System.Runtime.CompilerServices.Unsafe
+
+7601f4f6225089ffb291dc7d58293c7bbf5c5d4f
+When using NuGet 3.x this package requires at least version 3.4.
+
+Id:        System.Runtime.CompilerServices.Unsafe
+Version:   4.5.3
+Authors:   Microsoft
+License:   MIT (https://github.com/dotnet/corefx/blob/master/LICENSE.TXT) 
+Project:   https://dot.net/
+Copyright: © Microsoft Corporation. All rights reserved.
 
 --------------------------------------------------------------------------------
 
 System.Security.Cryptography.Pkcs
 
+Provides support for PKCS and CMS algorithms.
+
+Commonly Used Types:
+System.Security.Cryptography.Pkcs.EnvelopedCms
+
 Id:        System.Security.Cryptography.Pkcs
 Version:   11.0.0
+Authors:   Microsoft
+License:   MIT
 Project:   https://dot.net/
 Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+System.Security.Cryptography.ProtectedData
+
+Provides access to Windows Data Protection Api.
+
+Commonly Used Types:
+System.Security.Cryptography.DataProtectionScope
+System.Security.Cryptography.ProtectedData
+
+Id:        System.Security.Cryptography.ProtectedData
+Version:   10.0.10
+Authors:   Microsoft
 License:   MIT
+Project:   https://dot.net/
+Copyright: © Microsoft Corporation. All rights reserved.
+
+--------------------------------------------------------------------------------
+
+System.Threading.Tasks.Extensions
+
+Provides additional types that simplify the work of writing concurrent and asynchronous code.
+
+Commonly Used Types:
+System.Threading.Tasks.ValueTask<TResult>
+
+7601f4f6225089ffb291dc7d58293c7bbf5c5d4f
+
+Id:        System.Threading.Tasks.Extensions
+Version:   4.5.4
+Authors:   Microsoft
+License:   MIT (https://github.com/dotnet/corefx/blob/master/LICENSE.TXT) 
+Project:   https://dot.net/
+Copyright: © Microsoft Corporation. All rights reserved.
 
 --------------------------------------------------------------------------------
 
 Tom's Toolbox Essentials Module
 
+A set of classes and functions to ease our daily .Net development tasks.
+
 Id:        TomsToolbox.Essentials
 Version:   2.26.1
+Authors:   Tom Englert
+License:   MIT
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
-License:   MIT
 

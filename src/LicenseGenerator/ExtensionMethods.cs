@@ -48,6 +48,14 @@ internal static class ExtensionMethods
                 .Aggregate(new StringBuilder(), (builder, s) => builder.AppendLine($"> {s.TrimEnd()}"))
                 .ToString();
     }
+    public static string FormatNewline(this string text)
+    {
+        return string.IsNullOrEmpty(text)
+            ? string.Empty
+            : text.Split('\n')
+                .Aggregate(new StringBuilder(), (builder, s) => builder.AppendLine(s.TrimEnd()))
+                .ToString().TrimEnd();
+    }
 #pragma warning restore CA1305
 
     public static bool IsTrue(this ProjectProperty? property)

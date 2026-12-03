@@ -66,12 +66,20 @@ var offlineOption = new Option<bool>("--offline")
         """
 };
 
+var verboseOption = new Option<bool>("--verbose")
+{
+    Description = """
+        Make the operation more talkative.
+        """
+};
+
 // Register options
 rootCommand.Options.Add(inputOption);
 rootCommand.Options.Add(outputOption);
 rootCommand.Options.Add(excludeOption);
 rootCommand.Options.Add(recursiveOption);
 rootCommand.Options.Add(offlineOption);
+rootCommand.Options.Add(verboseOption);
 
 
 var visualStudioInstance = MSBuildLocator
@@ -93,7 +101,10 @@ var loadedAssembly = AssemblyLoadContext.Default.Assemblies.FirstOrDefault(a => 
 if (loadedAssembly is null)
 {
     var nugetFrameworksPath = Path.Combine(visualStudioInstance.MSBuildPath, "NuGet.Frameworks.dll");
-    AssemblyLoadContext.Default.LoadFromAssemblyPath(nugetFrameworksPath);
+    loadedAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(nugetFrameworksPath);
+#if DEBUG
+    Output.WriteLine($"loaded {loadedAssembly.GetName()}");
+#endif
 }
 
 
@@ -105,9 +116,10 @@ rootCommand.SetAction(async parseResult =>
     var exclude = parseResult.GetValue(excludeOption);
     var recursive = parseResult.GetValue(recursiveOption);
     var offline = parseResult.GetValue(offlineOption);
+    var verbose = parseResult.GetValue(verboseOption);
 
     //CUIでは通常、SynchronizationContext が存在しないため、ConfigureAwait(false) を指定しても実質的な違いがないケースがほとんどです。
-    return await Run(input, output, exclude, recursive, offline).ConfigureAwait(false);
+    return await Run(input, output, exclude, recursive, offline, verbose).ConfigureAwait(false);
 });
 
 // Parse and invoke
@@ -118,7 +130,8 @@ static async Task<int> Run(
     string? output,
     string? exclude,
     bool recursive,
-    bool offline)
+    bool offline,
+    bool verbose)
 {
     try
     {
@@ -127,7 +140,8 @@ static async Task<int> Run(
             output ?? "Notice.txt",
             exclude,
             recursive,
-            offline);
+            offline,
+            verbose);
 
         return await builder.Build().ConfigureAwait(false);
     }

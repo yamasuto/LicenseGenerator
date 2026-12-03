@@ -1,6 +1,13 @@
-﻿using LicenseGenerator;
+﻿using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Text;
+using System.Text.RegularExpressions;
+
+using LicenseGenerator;
+
 using Microsoft.Build.Construction;
 using Microsoft.Build.Evaluation;
+
 using NuGet.Common;
 using NuGet.Configuration;
 using NuGet.Frameworks;
@@ -10,10 +17,9 @@ using NuGet.ProjectModel;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
-using System.Diagnostics.CodeAnalysis;
-using System.Text;
-using System.Text.RegularExpressions;
+
 using TomsToolbox.Essentials;
+
 using static Constants;
 
 [SuppressMessage("Microsoft.Design", "CA2007:Do not directly await a Task", Justification = "CUI")]
@@ -22,22 +28,21 @@ internal sealed class Builder : IDisposable
     private static readonly DelegateEqualityComparer<ProjectItem> ItemIncludeComparer = new(item => item?.EvaluatedInclude.ToUpperInvariant());
     private static readonly string Delimiter = new('-', 80);
 
-    private readonly Dictionary<string, ProjectInfo> _includedProjects = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _outputPath;
     private readonly bool _recursive;
     private readonly bool _offline;
+    private readonly bool _verbose;
     private readonly string _solutionDirectory;
     private readonly Regex? _excludeRegex;
     private readonly ProjectCollection _projectCollection = new();
     private readonly string _solutionFile;
 
-    private ProjectInfo[] _projects = Array.Empty<ProjectInfo>();
-
-    public Builder(FileInfo input, string output, string? exclude, bool recursive, bool offline)
+    public Builder(FileInfo input, string output, string? exclude, bool recursive, bool offline, bool verbose)
     {
         _outputPath = output;
         _recursive = recursive;
         _offline = offline;
+        _verbose = verbose;
         _solutionDirectory = input.DirectoryName ?? ".";
         _excludeRegex = string.IsNullOrEmpty(exclude) ? null : new Regex(exclude, RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
@@ -56,23 +61,25 @@ internal sealed class Builder : IDisposable
 
         var solution = SolutionFile.Parse(_solutionFile);
 
-        _projects = LoadProjects(solution)
+        var allProjects = LoadProjects(solution)
             .ExceptNullItems()
             .ToArray();
 
         Output.WriteLine();
 
-        foreach (var project in _projects)
+        var includedProjects = new Dictionary<string, ProjectInfo>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var project in allProjects)
         {
-            if (!ShouldInclude(project))
+            if (!ShouldInclude(project, includedProjects))
                 continue;
 
             Output.WriteLine($"Include: {project.ProjectReference.RelativePath}");
 
-            AddProject(project);
+            AddProject(project, allProjects, ref includedProjects);
         }
 
-        if (_includedProjects.Count == 0)
+        if (includedProjects.Count == 0)
         {
             Output.WriteError("No projects to include, filter not generated");
             return 1;
@@ -80,19 +87,20 @@ internal sealed class Builder : IDisposable
 
         Output.WriteLine();
 
-        var packages = await LoadPackages();
+        var packages = await LoadPackages(includedProjects);
 
         Output.WriteLine();
         Output.WriteLine($"Create: '{_outputPath}'");
 
-        var content = await CreateLicenseFile(packages);
+        using var httpClient = new HttpClient();
+        var content = await CreateLicenseFile(packages, httpClient);
 
         await File.WriteAllTextAsync(_outputPath, content);
 
         return 0;
     }
 
-    private async Task<ICollection<PackageArchiveReader>> LoadPackages()
+    private async Task<ICollection<PackageArchiveReader>> LoadPackages(IReadOnlyDictionary<string, ProjectInfo> includedProjects)
     {
         var settings = Settings.LoadDefaultSettings(_solutionDirectory);
         var globalPackagesFolder = SettingsUtility.GetGlobalPackagesFolder(settings);
@@ -104,24 +112,35 @@ internal sealed class Builder : IDisposable
         var downloadContext = new PackageDownloadContext(cacheContext);
 
         var resolvedPackages = new Dictionary<string, PackageArchiveReader>(StringComparer.OrdinalIgnoreCase);
+        var verboseSkippedIdentityHash = new HashSet<string>();
 
-        foreach (var project in _includedProjects.Values)
+        foreach (var project in includedProjects.Values)
         {
             var frameworkSpecificProjects = project.GetFrameworkSpecificProjects().ToArray();
 
             foreach (var frameworkSpecificProject in frameworkSpecificProjects)
             {
-                foreach (var packageIdentity in GetPackageIdentities(frameworkSpecificProject))
+                foreach (var packageIdentity in GetPackageIdentities(frameworkSpecificProject, verboseSkippedIdentityHash))
                 {
                     await LoadPackage(frameworkSpecificProject, packageIdentity, repositories, downloadContext, resolvedPackages, globalPackagesFolder);
                 }
             }
         }
 
+        if (_verbose && verboseSkippedIdentityHash.Count > 0)
+        {
+            Output.WriteLine();
+            Output.WriteLine("Not processed because PrivateAssets or ExcludeAssets (runtime).");
+            foreach (var verboseSkippedIdentity in verboseSkippedIdentityHash.Order()) 
+            {
+                Output.WriteLine($" '{verboseSkippedIdentity}'");
+            }
+        }
+
         return resolvedPackages.Values;
     }
 
-    private static IEnumerable<PackageIdentity> GetPackageIdentities(FrameworkSpecificProject frameworkSpecific)
+    private static IEnumerable<PackageIdentity> GetPackageIdentities(FrameworkSpecificProject frameworkSpecific, HashSet<string> skippedIdentityHash)
     {
         var project = frameworkSpecific.Project;
 
@@ -136,13 +155,21 @@ internal sealed class Builder : IDisposable
 
         foreach (var packageReference in project.AllEvaluatedItems.Where(item => item.ItemType == "PackageReference"))
         {
-            if (packageReference.GetMetadata("PrivateAssets") != null)
+            var identity = packageReference.EvaluatedInclude;
+
+            var pa = packageReference.GetMetadata("PrivateAssets");
+            if ( pa != null)
+            {
+                skippedIdentityHash.Add(identity);
                 continue;
+            }
 
             if (packageReference.GetMetadata("ExcludeAssets")?.EvaluatedValue.Contains("runtime", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                skippedIdentityHash.Add(identity);
                 continue;
+            }
 
-            var identity = packageReference.EvaluatedInclude;
             var versionMetadata = !useCentralPackageManagement
                 ? packageReference.GetMetadata("Version")
                 : packageReference.GetMetadata("VersionOverride")
@@ -299,7 +326,7 @@ internal sealed class Builder : IDisposable
     }
 
 #pragma warning disable CA1305
-    private async Task<string> CreateLicenseFile(IEnumerable<PackageArchiveReader> packages)
+    private async Task<string> CreateLicenseFile(IEnumerable<PackageArchiveReader> packages, HttpClient httpClient)
     {
         var content = new StringBuilder("This product bundles the following components under the described licenses:\r\n\r\n");
 
@@ -322,11 +349,24 @@ internal sealed class Builder : IDisposable
             content.AppendLine(Delimiter)
                 .AppendLine()
                 .AppendLine(spec.GetTitle().NullWhenEmpty() ?? packageId)
-                .AppendLine()
-                .AppendLine($"Id:        {packageId}")
-                .AppendLine($"Version:   {spec.GetVersion()}")
-                .AppendLine($"Project:   {projectUrl}")
-                .AppendLine($"Copyright: {spec.GetCopyright()}");
+                .AppendLine();
+
+            var description = spec.GetDescription();
+            if (!string.IsNullOrEmpty(description))
+            {
+                content
+                    .AppendLine(description.FormatNewline()) // to uniform the NewLine 
+                    .AppendLine();
+            }
+
+            content.AppendLine($"Id:        {packageId}")
+                .AppendLine($"Version:   {spec.GetVersion()}");
+
+            var authors = spec.GetAuthors();
+            if (!string.IsNullOrEmpty(authors))
+            {
+                content.AppendLine($"Authors:   {authors}");
+            }
 
             const string? licensePrefix = "License:   ";
 
@@ -374,7 +414,7 @@ internal sealed class Builder : IDisposable
                     }
                     else
                     {
-                        var licenseText = await DownloadLicense(licenseUrl);
+                        var licenseText = await DownloadLicense(licenseUrl, httpClient);
 
                         if (licenseText.IsApache2LicenseText())
                         {
@@ -403,19 +443,21 @@ internal sealed class Builder : IDisposable
                 throw;
             }
 
-            content.AppendLine();
+            content.AppendLine($"Project:   {projectUrl}")
+                .AppendLine($"Copyright: {spec.GetCopyright()}")
+                .AppendLine();
         }
 
         return content.ToString();
     }
 #pragma warning restore CA1305
 
-    private void AddProject(ProjectInfo projectInfo, int level = 0)
+    private void AddProject(ProjectInfo projectInfo, IReadOnlyList<ProjectInfo> allProjects, ref Dictionary<string, ProjectInfo> includedProjects, int level = 0)
     {
-        if (_includedProjects.ContainsKey(projectInfo.ProjectReference.RelativePath))
+        if (includedProjects.ContainsKey(projectInfo.ProjectReference.RelativePath))
             return;
 
-        _includedProjects.Add(projectInfo.ProjectReference.RelativePath, projectInfo);
+        includedProjects.Add(projectInfo.ProjectReference.RelativePath, projectInfo);
 
         if (level > 0)
         {
@@ -426,7 +468,7 @@ internal sealed class Builder : IDisposable
         {
             var fullPath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(projectInfo.ProjectReference.AbsolutePath) ?? ".", referencePath));
 
-            return _projects.FirstOrDefault(project => string.Equals(project.ProjectReference.AbsolutePath, fullPath, StringComparison.OrdinalIgnoreCase));
+            return allProjects.FirstOrDefault(project => string.Equals(project.ProjectReference.AbsolutePath, fullPath, StringComparison.OrdinalIgnoreCase));
         }
 
         var projectReferences = projectInfo.Project
@@ -438,13 +480,13 @@ internal sealed class Builder : IDisposable
 
         foreach (var reference in projectReferences)
         {
-            AddProject(reference, level + 1);
+            AddProject(reference, allProjects, ref includedProjects, level + 1);
         }
     }
 
-    private bool ShouldInclude(ProjectInfo projectInfo)
+    private static bool ShouldInclude(ProjectInfo projectInfo, IReadOnlyDictionary<string, ProjectInfo> includedProjects)
     {
-        if (_includedProjects.ContainsKey(projectInfo.ProjectReference.RelativePath))
+        if (includedProjects.ContainsKey(projectInfo.ProjectReference.RelativePath))
             return false;
 
         var project = projectInfo.Project;
@@ -529,7 +571,7 @@ internal sealed class Builder : IDisposable
         public LockFile LockFile => _lockFile ??= LockFileUtilities.GetLockFile(Project.GetPropertyValue("ProjectAssetsFile"), NullLogger.Instance);
     }
 
-    private static async Task<string> DownloadLicense(string? url)
+    private static async Task<string> DownloadLicense(string? url, HttpClient httpClient)
     {
         if(string.IsNullOrEmpty(url))
         {
@@ -538,7 +580,6 @@ internal sealed class Builder : IDisposable
 
         try
         {
-            using var httpClient = new HttpClient();
             using var stream = new StreamReader(await httpClient.GetStreamAsync(new Uri(url)));
 
             return await stream.ReadToEndAsync();

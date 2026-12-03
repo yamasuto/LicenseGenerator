@@ -9,6 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="34.1.0" />
+    <PackageReference Include="NLog" Version="6.2.2" />
     <PackageReference Include="Nullable.Extended.Analyzer" Version="1.19.0" PrivateAssets="all" />
     <PackageReference Include="TomsToolbox.Essentials" Version="2.26.1" Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'" />
     <PackageReference Include="TomsToolbox.Essentials" Version="2.26.1" Condition="'$(TargetFrameworkIdentifier)' == '.NetFramework'" />

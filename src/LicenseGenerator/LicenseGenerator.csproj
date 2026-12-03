@@ -3,8 +3,11 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net11.0</TargetFrameworks>
-    <IsDeploymentTarget>true</IsDeploymentTarget>
   </PropertyGroup>
+
+  <PropertyGroup Label="License">
+    <IsDeploymentTarget>true</IsDeploymentTarget>
+  </PropertyGroup>  
 
   <PropertyGroup Label="Compile">
     <ImplicitUsings>enable</ImplicitUsings>
@@ -30,6 +33,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- MSBL001 - MSBuild runtime package is referenced without Runtime Assets excluded -->
+    <!-- https://github.com/microsoft/msbuildlocator/blob/main/docs/diagnostics/MSBL001.md -->
+    <!-- ExcludeAssets="runtime" によって、dll が EXE の出力先にコピーされなくする -->
+    <!-- PrivateAssets="all"によって、現在のプロジェクトではパッケージを利用できますが、そのプロジェクトを参照する別のプロジェクトには依存関係が引き継がれません。-->
     <PackageReference Include="Microsoft.Build" Version="18.12.2" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.Build.Locator" Version="1.11.2" />
     <PackageReference Include="Microsoft.Build.Tasks.Git" Version="11.0.100">
